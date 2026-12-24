@@ -1,6 +1,7 @@
 # Scam-Sentinel
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25609554.svg)](https://doi.org/10.5281/zenodo.25609554)
+Live app: https://scam-sentinel-eoun.onrender.com
 
 **Is this message a scam? See the warning signs, why they matter, and what to do next.**
 
