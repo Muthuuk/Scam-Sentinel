@@ -4,6 +4,7 @@ title: "Scam-Sentinel: a plain-language check for suspicious messages"
 version: 0.1.0
 date-released: 2026-12-24
 license: MIT
+doi: 10.5281/zenodo.25609554
 repository-code: "https://github.com/Muthuuk/Scam-Sentinel"
 authors:
   - family-names: Ramachandran

@@ -1,5 +1,7 @@
 # Scam-Sentinel
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25609554.svg)](https://doi.org/10.5281/zenodo.25609554)
+
 **Is this message a scam? See the warning signs, why they matter, and what to do next.**
 
 Scam-Sentinel is a free check for suspicious texts, emails and chat messages, written for families, small firms and charities in the UK. It teaches one habit: pause, then check through a contact you already trust.
