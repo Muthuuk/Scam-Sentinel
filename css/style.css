@@ -220,3 +220,26 @@ ol.steps { padding-left: 22px; } ol.steps li { margin: 8px 0; } ol.steps li.done
 fieldset.power label.check { display: inline-flex; margin-right: 18px; }
 /* The red help button must stay easy to find on a phone. */
 @media (max-width: 700px) { .top-actions #btnHelp, .top-actions a.danger { flex: 1 1 100%; } }
+
+/* ---------- charts (js/charts.js) ---------- */
+.chart { margin: 18px 0 6px; padding: 0; position: relative; }
+.chart figcaption { margin-bottom: 8px; }
+.chart .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; margin-bottom: 6px; }
+.chart .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.chart-row { padding: 6px 6px; border-radius: 8px; }
+.chart-row:hover, .chart-row:focus-visible { background: #EEF2F7; outline: none; }
+.chart-row:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
+.chart-row .label { font-size: .9rem; margin-bottom: 3px; }
+.chart .line { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.chart .bar { height: 14px; border-radius: 0 4px 4px 0; min-width: 2px; }
+.chart .value { font-size: .82rem; color: #34495E; white-space: nowrap; }
+.chart .track.stacked { display: flex; gap: 2px; }
+.chart .track.stacked .bar { border-radius: 0; height: 18px; } .chart .track.stacked .bar:last-child { border-radius: 0 4px 4px 0; }
+.chart-tip { position: sticky; bottom: 8px; margin-top: 6px; background: #1F2A44; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: .85rem; }
+.tiles-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.stat { background: #F7F9FC; border: 1px solid #DDE3EA; border-radius: 12px; padding: 12px; }
+.stat b { display: block; font-size: 1.5rem; color: var(--brand); }
+.stat span { font-size: .85rem; color: #34495E; }
+.guard-item { border-left: 5px solid var(--brand-2, #1B6F7A); background: #F7F9FC; padding: 8px 12px; margin: 10px 0; border-radius: 8px; }
+.guard-item p { margin: 4px 0; }
+.answer { border-left: 5px solid var(--accent); background: #FFFDF5; padding: 10px 14px; margin: 12px 0; border-radius: 8px; }

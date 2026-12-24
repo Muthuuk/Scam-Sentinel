@@ -1,7 +1,7 @@
 /* config.js - settings the app owner can change without touching the code. */
 window.APP_CONFIG = {
   appName: "Scam-Sentinel",
-  version: "0.1.0",
+  version: "0.2.0",
   brand: "#1F2A44",
   // Shared Microsoft Form used to evaluate all the AI agent apps.
   // Add "Scam-Sentinel" as a choice in the form's "Which app" question so that it is selected automatically.

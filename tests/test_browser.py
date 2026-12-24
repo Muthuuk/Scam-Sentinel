@@ -33,7 +33,7 @@ with sync_playwright() as pw:
         page.click("#consentGo")
 
         # The red help button is in the page header, so it is there on every screen.
-        for tile in ["check", "help", "pay", "tricks", "feedback", "about"]:
+        for tile in ["check", "address", "help", "pay", "tricks", "guard", "facts", "ask", "feedback", "about"]:
             page.click(f'.tile[data-id="{tile}"]')
             assert page.locator("#btnHelp").is_visible(), tile
             assert page.locator("#panel .card").count() >= 1, tile
@@ -88,9 +88,45 @@ with sync_playwright() as pw:
             page.check(f"#pay_{q}_{v}")
         assert page.locator("#payResult .pill").inner_text() == "No known warning signs"
 
+        # Check a web address: a copycat is red and names the real website; a real address is never called safe.
+        page.click('.tile[data-id="address"]')
+        page.fill("#ss_address", "hsbc.secure-check.example/login")
+        page.click("#btnAddress")
+        assert page.locator("#addressResult .pill").inner_text() == "Strong warning signs"
+        assert "secure-check.example" in page.locator("#addressResult").inner_text()
+        page.fill("#ss_address", "www.royalmail.com")
+        page.keyboard.press("Enter")
+        assert page.locator("#addressResult .pill").inner_text() == "No known warning signs"
+        page.fill("#ss_address", "<img src=x onerror=window.hacked=1>")
+        page.click("#btnAddress")
+        assert page.evaluate("window.hacked") is None and page.locator("#addressResult img").count() == 0
+
+        # Guard your web and Facts and figures: both lists, five charts, each with a table of the same numbers.
+        page.click('.tile[data-id="guard"]')
+        assert page.locator("#panel .guard-item").count() == 14
+        page.click('.tile[data-id="facts"]')
+        assert page.locator("#panel figure.chart").count() == 5 and page.locator("#panel figure.chart details table").count() == 5
+        assert "£1,279.8m" in page.locator("#panel").inner_text() and "Investment scams" in page.locator("#panel").inner_text()
+        page.locator("#panel .chart-row").first.focus()
+        assert page.locator("#panel .chart-tip").first.is_visible()
+
+        # Ask a question: a plain question gets a checked answer; an unrelated one gets none; a pasted message is redirected.
+        page.click('.tile[data-id="ask"]')
+        page.fill("#ss_question", "how do I report a scam text")
+        page.click("#btnAsk")
+        assert "7726" in page.locator("#askResult .answer").first.inner_text()
+        page.fill("#ss_question", "what is the weather tomorrow")
+        page.keyboard.press("Enter")
+        assert page.locator("#askResult .answer").count() == 0 and "no checked answer" in page.locator("#askResult").inner_text().lower()
+        page.fill("#ss_question", "Royal Mail: pay the £1.45 fee at https://royalmail-fee.example/pay today")
+        page.click("#btnAsk")
+        page.click("text=Check it as a message")
+        assert page.locator("#checkResult .pill").first.inner_text() == "Strong warning signs"
+        assert "Second opinion" in page.locator("#checkResult").inner_text() and "Guard your web" in page.locator("#checkResult").inner_text()
+
         # Guided tour runs to the end, and every screen works by keyboard alone.
         page.click("#btnTour")
-        for _ in range(5):
+        for _ in range(9):
             page.click("#tour button:text-is(\"Next\")")
         assert "four tricks" in page.locator("#tour").inner_text().lower()
         page.click("#tour button:text-is(\"Close\")")

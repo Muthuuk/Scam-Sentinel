@@ -190,6 +190,93 @@
       example: "\"If the cashier asks, say the gift cards are for your family.\"", do: "Tell someone. If you are asked to lie to your bank or a shop assistant, it is a scam." },
   ];
 
+  /* ---------- "Guard your web": habits for people, and steps for an organisation's own website and email ---------- */
+  K.GUARD = {
+    checked: "24 December 2026",
+    // Shown in short form after a red or amber result.
+    quick: ["Do not use links in messages. Type the address yourself, or use the organisation's app.", "Give your email account a strong password that you use nowhere else.",
+      "Turn on two-step sign-in for email, banking and shopping.", "Keep your phone, computer and browser up to date."],
+    personal: [
+      { title: "Go to websites yourself", text: "Type the address or use a bookmark or the organisation's app. Do not follow a link in a text, email or advert to sign in or pay." },
+      { title: "Protect your email first", text: "Whoever controls your email can reset your other passwords. Give it a strong password used nowhere else. Three random words is a good way to make one." },
+      { title: "Turn on two-step sign-in", text: "This asks for a code as well as your password, so a stolen password alone is not enough. Turn it on for email, banking, shopping and social media." },
+      { title: "Let a password manager remember", text: "Your browser or a password manager can save a different password for every site. It also will not fill in your password on a copycat site, which is a useful warning." },
+      { title: "Install updates", text: "Updates for your phone, computer and browser fix the weaknesses that criminals use. Turn on automatic updates." },
+      { title: "Share less in public", text: "Scammers use birthdays, family names, employers and holiday dates from social media to make messages convincing. Check who can see your posts." },
+      { title: "Agree a family safe word", text: "Choose a word that only your family knows. If someone claiming to be a relative asks for money, ask for the word." },
+    ],
+    organisation: [
+      { title: "Protect the key accounts with two-step sign-in", text: "The website's admin login, the account where your web address is registered, and every email account. These three are what criminals try to take over." },
+      { title: "Keep the website software up to date", text: "Update the website system and its add-ons, and remove add-ons you no longer use. Most hacked small websites were running old software." },
+      { title: "Stop others sending email in your name", text: "Ask whoever manages your web address to set up the three email checks called SPF, DKIM and DMARC. They tell other mail systems which emails really come from you, so copycat emails get rejected." },
+      { title: "Give each person their own login", text: "No shared passwords. Remove access on the day someone leaves, including volunteers and old suppliers." },
+      { title: "Keep a backup you have tested", text: "Keep a recent copy of the website and your files somewhere separate, and check that you can restore it." },
+      { title: "Tell customers how you will contact them", text: "Say on your website that you will never ask for passwords or codes, and that bank details will never change by email alone. Then a scam message stands out." },
+      { title: "Use the free official checks", text: "The National Cyber Security Centre offers free checks for small organisations, and the Cyber Essentials scheme sets out five basic protections. If someone copies your website, report it to the NCSC." },
+    ],
+  };
+
+  /* ---------- "Ask a question": fixed, checked answers. No outside AI is used. ---------- */
+  /* words: extra words people might use. go: the screen that helps most. */
+  K.FAQ = [
+    { id: "sent-money", q: "I think I have been scammed and sent money. What do I do?", words: "paid transferred lost stolen victim fraud happened help me bank refund urgent tricked conned", go: "help",
+      a: "Phone your bank now, using the number on the back of your card or 159. Say \"I think I have been scammed\". Banks can sometimes stop or recover a payment if you call quickly. Then report it to Report Fraud on 0300 123 2040, or Police Scotland on 101. This happens to careful people every day; it is not your fault." },
+    { id: "gave-code", q: "I gave someone my password, PIN or security code. What now?", words: "shared told otp passcode one-time verification login details read out", go: "help",
+      a: "Change that password now on the real website or app, and anywhere else you used it. If it was for your bank, phone the bank on the number on your card or 159. Then turn on two-step sign-in." },
+    { id: "remote", q: "Someone took control of my computer or asked me to install a program.", words: "anydesk teamviewer remote access screen share technician support engineer virus microsoft bt router", go: "help",
+      a: "Disconnect the device from the internet now. From a different phone, call your bank on the number on your card or 159. Change your email and banking passwords from another device, and remove the program before you use the device for banking again." },
+    { id: "clicked", q: "I clicked a link in a suspicious message. Am I in trouble?", words: "tapped opened pressed attachment website page typed entered details", go: "help",
+      a: "If you typed nothing in, the risk is low: close the page and do not go back. If you typed a password, change it now on the real website. If you typed card or bank details, phone your bank on the number on your card or 159." },
+    { id: "report-text", q: "How do I report a scam text message?", words: "sms forward spam 7726 where who tell", go: "help",
+      a: "Forward it to 7726. It is free and goes to your phone company. 7726 spells SPAM on a phone keypad." },
+    { id: "report-email", q: "How do I report a scam email?", words: "phishing forward mail where who tell ncsc", go: "help",
+      a: "Forward it to report@phishing.gov.uk. It goes to the National Cyber Security Centre, which can have scam websites taken down." },
+    { id: "159", q: "What is 159?", words: "number call phone stop scams hotline bank safe", go: "help",
+      a: "159 is a short phone number that connects you safely to most UK banks. If someone contacts you claiming to be from your bank, hang up and call 159, or the number on the back of your card." },
+    { id: "link", q: "Is this link or website safe?", words: "url address web site real fake genuine copycat check domain click", go: "address",
+      a: "No tool can promise that a website is safe. You can paste the address into \"Check a web address\" to see who it really belongs to and whether it copies a well-known name. The safest habit is to type the organisation's address yourself." },
+    { id: "hi-mum", q: "My son or daughter texted from a new number asking for money.", words: "child mum dad family relative whatsapp broke lost phone new number friend", go: "check",
+      a: "This is a very common scam. Before you send anything, ring them on their old number, or ask a question only they could answer. A real family member will not mind." },
+    { id: "gift-cards", q: "Someone asked me to buy gift cards or vouchers.", words: "amazon apple itunes google play steam codes boss manager director favour crypto bitcoin", go: "tricks",
+      a: "Do not buy them. Genuine organisations and genuine bosses do not ask for payment in gift cards or cryptocurrency. Speak to the person face to face or on a number you already have." },
+    { id: "safe-account", q: "My bank or the police called and told me to move my money to a safe account.", words: "fraud team officer call phone caller transfer savings protect investigation", go: "help",
+      a: "Hang up. No bank or police officer will ever ask you to move money to keep it safe. Wait a few minutes, then call your bank on 159 or the number on your card. If you have already moved money, call the bank immediately." },
+    { id: "invoice", q: "A supplier emailed to say their bank details have changed.", words: "invoice payment company charity pay business account sort code new payee director ceo", go: "pay",
+      a: "Do not pay to the new details yet. Phone the supplier on a number from an old invoice or your own records, not the email, and ask them to confirm. The \"Before you pay\" screen gives you a checklist." },
+    { id: "parcel", q: "I got a text about a parcel and a small fee.", words: "delivery royal mail evri dpd redelivery customs missed package courier", go: "check",
+      a: "Treat it as a scam unless you can confirm it in the delivery company's own app or website, typed in yourself. The small fee is a way to collect your card details." },
+    { id: "investment", q: "I have been offered an investment with high returns.", words: "crypto bitcoin trading profit guaranteed returns mentor platform pension", go: "tricks",
+      a: "Guaranteed or very high returns are a warning sign, and investment scams take more money than any other kind of bank-transfer scam in the UK. Check the firm on the Financial Conduct Authority's register, and do not be rushed." },
+    { id: "refund", q: "Can I get my money back after a scam?", words: "reimburse refund recover compensation bank return claim", go: "help",
+      a: "Often, yes. UK banks must refund most victims of bank-transfer scams, within limits and conditions. Tell your bank as soon as you can and ask about reimbursement. Be wary of anyone who offers to recover your money for a fee: that is usually a second scam." },
+    { id: "safe", q: "Can the app tell me a message is definitely safe?", words: "genuine real trust sure certain green guarantee legit legitimate", go: "about",
+      a: "No. The app looks for known warning signs, and a well-written scam can have none. Its best result is \"No known warning signs\", and even then you should check before you pay or share anything." },
+    { id: "privacy", q: "Does the app save or send what I paste?", words: "data private store keep upload share record personal information gdpr", go: "about",
+      a: "No. Everything is checked inside your own browser, and it disappears when you close the tab. The app only counts visits and button presses, without any of your text." },
+    { id: "passwords", q: "How do I protect my accounts and passwords?", words: "secure hack hacked email strong two-step 2fa mfa manager protect online safe", go: "guard",
+      a: "Give your email a strong password used nowhere else, turn on two-step sign-in, let a password manager remember different passwords, and install updates. The \"Guard your web\" screen has the full list." },
+    { id: "website", q: "How do we protect our organisation's website and email?", words: "company charity business site domain spoof spoofing copy fake dmarc spf dkim cyber essentials staff", go: "guard",
+      a: "Protect the website login, the web-address account and email with two-step sign-in, keep the website software updated, and set up the email checks called SPF, DKIM and DMARC so others cannot send email in your name. See \"Guard your web\"." },
+    { id: "qr", q: "Can the app check a QR code, photo or voice message?", words: "picture image screenshot call recording video deepfake audio", go: "about",
+      a: "Not yet. It reads only text that you paste. If a QR code or a voice message asks you to pay or sign in, check through a contact you already trust." },
+  ];
+
+  /* ---------- official UK figures for the "Facts and figures" screen ---------- */
+  /* All from UK Finance, Annual Fraud Report 2026 (published June 2026). Losses in millions of pounds. */
+  K.UK_FRAUD = {
+    source: "UK Finance, Annual Fraud Report 2026", url: "https://www.ukfinance.org.uk/", checked: "24 December 2026",
+    years: [["2021", 1313.6], ["2022", 1212.1], ["2023", 1168.4], ["2024", 1228.2], ["2025", 1279.8]],
+    split2025: { unauthorised: 703.4, authorised: 576.4, unauthorisedCases: 3810000, authorisedCases: 248070 },
+    // Scams where the victim is tricked into making the payment themselves ("authorised push payment" fraud), 2025.
+    types: [
+      { name: "Investment scams", loss: 221.5, cases: 14893 }, { name: "Purchase scams (goods that never arrive)", loss: 118.1, cases: 175809 },
+      { name: "Advance fee scams", loss: 58.4, cases: 24080 }, { name: "Pretending to be the police or a bank", loss: 55.5, cases: 6016 },
+      { name: "Invoice and bank-detail scams", loss: 41.3, cases: 2305 }, { name: "Romance scams", loss: 39.2, cases: 6335 },
+      { name: "Pretending to be another organisation or person", loss: 36.9, cases: 18435 }, { name: "Pretending to be the boss", loss: 5.6, cases: 197 },
+    ],
+    online: 66, telecoms: 17,
+  };
+
   /* ---------- test results, shown on the About screen ---------- */
   /* "first" is the first run on the held-out half, before any message in it had been looked at. It is the honest figure.
    * After that run, the misses were fixed, so the held-out half is no longer independent. tools/measure.js repeats the figures. */
@@ -197,8 +284,10 @@
     date: "24 December 2026", total: 80,
     targets: { scamsFlagged: 90, genuineRed: 5 },
     first: { scams: 20, scamsFlagged: 17, genuine: 20, genuineRed: 1 },
+    // The trained model, measured two ways. On messages like those it learned from it does well; on the UK test messages it does not.
+    model: { own: { unwanted: 149, caught: 138, genuine: 966, wronglyFlagged: 0 }, uk: { scams: 40, scamsFlagged: 15, genuine: 40, genuineFlagged: 10 } },
     limits: ["All 80 messages are invented, and were written by the same author as the rules.", "The design asks for 200 messages. This is a first 80.",
-      "No independent person has reviewed the messages or the results yet.", "Version 0.1 uses hand-written patterns. The small trained model in the design is not included yet."],
+      "No independent person has reviewed the messages or the results yet.", "The trained model is shown as a second opinion only. It does not change the warning level."],
   };
 
   /* ---------- sources, shown on the About screen ---------- */
@@ -208,6 +297,9 @@
     ["Report Fraud (City of London Police)", "https://www.reportfraud.police.uk/", "Where to report fraud in England, Wales and Northern Ireland"],
     ["National Cyber Security Centre: report a scam text message", "https://www.ncsc.gov.uk/collection/phishing-scams/report-scam-text-message", "Forwarding texts to 7726 and emails to report@phishing.gov.uk"],
     ["Stop Scams UK: 159", "https://stopscamsuk.org.uk/159", "The 159 number that connects you to your bank"],
+    ["UK Finance: Annual Fraud Report 2026", "https://www.ukfinance.org.uk/", "The UK fraud figures in the charts"],
+    ["Almeida, T. and Hidalgo, J. (2011) SMS Spam Collection. UCI Machine Learning Repository (CC BY 4.0)", "https://doi.org/10.24432/C5CC84", "Training the small model, and the warning-sign counts in the charts"],
+    ["National Cyber Security Centre: advice for individuals and small organisations", "https://www.ncsc.gov.uk/", "The Guard your web screen"],
     ["Take Five to Stop Fraud (UK Finance)", "https://www.takefive-stopfraud.org.uk/", "The habit of pausing and checking"],
   ];
 

@@ -11,11 +11,16 @@
  * Levels: red (strong warning signs), amber (check first), grey (no known warning signs).
  * There is no green level and no "safe" result, because no check of the words alone can prove a message is genuine.
  *
- * Version 0.1 uses hand-written patterns only. The small trained model in the design is added in a later version.
+ *   modelAgent    a small trained model that compares the wording with real unwanted texts (see tools/train_model.py)
+ *
+ * Two kinds of AI sit side by side: hand-written patterns with fixed rules, and a small trained model.
+ * The warning level comes from the patterns and rules alone. The model is shown as a second opinion and never changes
+ * the level, because in testing it could not tell modern UK scams from genuine formal messages (see the About screen).
  */
 (function (global) {
   "use strict";
   const K = global.SSKnowledge || require("./knowledge.js");
+  const M = global.SSModel || require("./model.js");
   const MAX = 6000; // longest message that is checked, in characters
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -58,6 +63,27 @@
     return found;
   }
 
+  /* ---------- trained model ---------- */
+  /** Must match tokens() in tools/train_model.py exactly, or the weights would be applied to the wrong words. */
+  function tokens(raw) {
+    const t = String(raw).toLowerCase().replace(/(https?:\/\/|www\.)\S+/g, " xlink ").replace(/£\s?\d[\d,.]*/g, " xmoney ")
+      .replace(/\d{5,}/g, " xlongnumber ").replace(/\d+/g, " xnumber ");
+    return t.match(/[a-z]{2,}/g) || [];
+  }
+  const MARKERS = { xlink: "a web link", xmoney: "an amount of money", xlongnumber: "a long number", xnumber: "a number" };
+
+  /** How similar is the wording to the unwanted texts the model learned from? Returns a chance from 0 to 1 and the words that mattered most. */
+  function modelAgent(raw) {
+    const seen = [...new Set(tokens(clean(raw)))];
+    let sum = M.bias;
+    const used = [];
+    seen.forEach((w) => { if (Object.prototype.hasOwnProperty.call(M.weights, w)) { sum += M.weights[w]; used.push([w, M.weights[w]]); } });
+    const chance = 1 / (1 + Math.exp(-sum));
+    const words = used.filter((x) => x[1] > 0.3).sort((a, b) => b[1] - a[1]).slice(0, 5).map((x) => MARKERS[x[0]] || `"${x[0]}"`);
+    // Very short messages give the model too little to go on.
+    return { chance, flagged: seen.length >= 5 && chance >= M.threshold, words };
+  }
+
   /* ---------- sender and link agent ---------- */
   const COMMON_ENDINGS = ["com", "uk", "org", "net", "io", "me", "ly", "co", "app", "gov", "eu", "example", "test", "invalid", "biz", "tv", "cc", "ru", "cn"].concat(K.ODD_ENDINGS);
   const OFFICIAL = [].concat(...Object.values(K.BRANDS));
@@ -65,6 +91,7 @@
 
   /** The website name people would recognise: "login.example.co.uk" gives "example.co.uk". */
   function siteOf(host) {
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) return host; // a number-only address has no shorter name
     const parts = host.split(".");
     const two = parts.slice(-2).join(".");
     return K.TWO_PART.includes(two) ? parts.slice(-3).join(".") : two;
@@ -231,6 +258,7 @@
 
     const link = linkAgent(text), words = wordsAgent(text), request = requestAgent(text, link.links.some((l) => !l.official));
     const hits = Object.assign({}, words, link.signs, request);
+    const model = modelAgent(text); // shown as a second opinion only; it never changes the level (see below)
     // Order: serious signs first, then in the order of the knowledge file.
     const ids = Object.keys(K.SIGNS).filter((id) => hits[id]);
     const guard = ruleGuard(ids), coach = coachAgent(ids, guard.level, channel);
@@ -240,10 +268,11 @@
       ["Act", `Words agent: ${Object.keys(words).length ? "found " + Object.keys(words).join(", ") : "nothing found"}.`],
       ["Act", `Sender and link agent: ${Object.keys(link.signs).length ? "found " + Object.keys(link.signs).join(", ") : "nothing found"}.`],
       ["Act", `Request agent: ${Object.keys(request).length ? "the message asks for " + Object.keys(request).join(", ") : "no request for money, codes or access found"}.`],
+      ["Act", `Trained model: ${Math.round(model.chance * 100)}% similar to known unwanted texts${model.flagged ? ", which is above its alert level" : ""}.`],
       ["Check", `Rule guard: ${guard.serious} serious and ${guard.minor} minor signs. ${guard.rules.length ? guard.rules.length + " fixed rule(s) applied." : "No fixed rule applied."}`],
       ["Explain", `Coach: ${LEVELS[guard.level].label.toLowerCase()}.`],
     ];
-    return Object.assign({ text, empty: false, tooLong: full.replace(/\r/g, "").trim().length > MAX, channel, signs, links: link.links, rules: guard.rules, serious: guard.serious, minor: guard.minor, trace }, coach, LEVELS[guard.level]);
+    return Object.assign({ text, empty: false, tooLong: full.replace(/\r/g, "").trim().length > MAX, channel, signs, links: link.links, rules: guard.rules, serious: guard.serious, minor: guard.minor, model, trace }, coach, LEVELS[guard.level]);
   }
 
   /** The message as safe HTML, with the words that mattered marked. Text is escaped piece by piece, so nothing pasted can run. */
@@ -291,7 +320,61 @@
     return Object.assign({ flags, rules, steps }, LEVELS[level], { says });
   }
 
-  const A = { MAX, LEVELS, clean, sentences, findAll, wordsAgent, linkAgent, requestAgent, ruleGuard, coachAgent, analyse, highlight, hide, payAgent, siteOf, copies, esc };
+  /* ---------- "Check a web address" ---------- */
+  /** Looks at one web address as text. It never opens the address. A copycat name is red here, because nothing else is needed to judge it. */
+  function addressCheck(raw) {
+    let text = clean(raw).split(/\s+/)[0] || "";
+    if (text && !/^(https?:\/\/|www\.)/i.test(text) && !text.includes("/")) text = text + "/"; // lets "example.co.uk" be read as an address
+    const found = linkAgent(text);
+    const link = found.links[0];
+    if (!link) return Object.assign({}, LEVELS.grey, { empty: true, says: "That does not look like a web address. Paste the whole address, for example www.example.co.uk", notes: [], next: "" });
+    const copy = !!found.signs.copycat, odd = !!(found.signs.hiddenlink || found.signs.oddaddress), plain = /^http:\/\//i.test(text);
+    const level = copy ? "red" : odd ? "amber" : "grey";
+    const notes = link.notes.map((n) => "This address " + n + ".");
+    if (plain) notes.push("It starts with http, not https, so anything you type there is not protected on its way.");
+    if (link.official) notes.push("This is the real address of a well-known organisation.");
+    const says = copy ? "This looks like a copycat address. Do not use it." : odd ? "This address hides or disguises where it goes. Do not use it unless you can confirm it another way."
+      : link.official ? "This is a real, well-known address. Still, type it yourself and do not follow a link to it." : "No known warning signs in this address. That does not prove the website is safe.";
+    const next = level === "grey" ? "If a message sent you this address, check the whole message too. To sign in or pay, type the organisation's address yourself."
+      : "Go to the organisation's website by typing its address yourself, or use its app. If the address came in a message, forward a text to 7726 or an email to report@phishing.gov.uk.";
+    return Object.assign({ empty: false, shown: link.shown, host: link.host, site: link.site, official: link.official, notes, next }, LEVELS[level], { says });
+  }
+
+  /* ---------- "Ask a question" ---------- */
+  // A small piece of language processing: the question is split into words, common words are dropped, word endings are
+  // trimmed, and the closest checked answer is found. Rare words count for more than common ones. No outside AI is used.
+  const STOP = new Set("a an the i me my we our you your he she it they them is am are was were be been do does did have has had to of in on at for from by with and or but if so as that this these those what how can could should would will just not no yes please about into out up there here get got who where when why which tell know want need".split(" "));
+  const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w);
+  const words = (text) => (String(text).toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => !STOP.has(w)).map(stem);
+  let index = null;
+  function buildIndex() {
+    const docs = K.FAQ.map((f) => ({ f, title: new Set(words(f.q)), all: new Set(words(f.q + " " + f.words)) }));
+    const seen = {};
+    docs.forEach((d) => d.all.forEach((w) => (seen[w] = (seen[w] || 0) + 1)));
+    const weight = (w) => Math.log(1 + docs.length / (seen[w] || docs.length)); // rare words weigh more
+    return { docs, weight };
+  }
+
+  function askAgent(raw) {
+    const text = clean(raw).slice(0, 600);
+    if (!text) return { kind: "empty", answers: [] };
+    // A pasted message is not a question: send it to the message check instead.
+    const looksPasted = !text.includes("?") && (text.length > 160 || /https?:\/\/|www\./i.test(text) || /^(from|subject)\s*:/im.test(text));
+    if (looksPasted) return { kind: "message", answers: [] };
+    index = index || buildIndex();
+    const q = [...new Set(words(text))];
+    const scored = index.docs.map((d) => {
+      let score = 0, matched = 0;
+      q.forEach((w) => { if (d.all.has(w)) { matched++; score += index.weight(w) * (d.title.has(w) ? 1.5 : 1); } });
+      return { f: d.f, matched, score: score / Math.sqrt(q.length || 1) };
+    }).sort((a, b) => b.score - a.score);
+    // One shared word is not enough to answer a longer question: better to say "no checked answer" than to guess.
+    const best = scored[0];
+    if (!best || best.score < 0.9 || (best.matched < 2 && q.length > 2)) return { kind: "none", answers: [] };
+    return { kind: "answer", answers: scored.filter((x, i) => i === 0 || (i < 3 && x.score >= 0.75 * scored[0].score)).map((x) => x.f) };
+  }
+
+  const A = { MAX, LEVELS, addressCheck, askAgent, tokens, modelAgent, clean, sentences, findAll, wordsAgent, linkAgent, requestAgent, ruleGuard, coachAgent, analyse, highlight, hide, payAgent, siteOf, copies, esc };
   if (typeof module !== "undefined" && module.exports) module.exports = A;
   global.SSAgents = A;
 })(typeof window !== "undefined" ? window : globalThis);

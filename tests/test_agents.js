@@ -124,12 +124,66 @@ assert.deepStrictEqual(K.EVALUATION.first, { scams: 20, scamsFlagged: 17, genuin
 Object.values(K.EXAMPLES).concat(set.filter((m) => m.label === "scam").map((m) => m.text)).forEach((t) => A.linkAgent(t).links.forEach((l) =>
   assert.ok(/\.example$/.test(l.host) || l.host === "bit.ly", "possibly real address in made-up scam: " + l.host)));
 
+// Trained model: it never changes the warning level, its words are split the same way as in training, and it is well formed.
+const M = require("../js/model.js"), S = require("../js/stats.js");
+assert.deepStrictEqual(A.tokens("WIN £1,000 now! Call 08001234567 or visit www.prize.example/x by 5pm"), ["win", "xmoney", "now", "call", "xlongnumber", "or", "visit", "xlink", "by", "xnumber", "pm"]);
+assert.ok(M.threshold >= 0.9 && Object.keys(M.weights).length > 500 && /CC BY 4\.0/.test(M.data));
+const prize = A.analyse("URGENT! You have won a 1 week FREE membership in our £100,000 Prize Jackpot! Txt the word CLAIM to 81010");
+assert.ok(prize.model.flagged && prize.model.chance > 0.9 && prize.model.words.length);
+set_check: {
+  const all = require("../data/uk_test_set.json").messages;
+  // The level is the same whether or not the model raises an alert: it comes from the signs and the rule guard alone.
+  all.forEach((m) => { const r = A.analyse(m.text); assert.strictEqual(r.level, A.ruleGuard(r.signs.map((s) => s.id)).level, m.id); assert.ok(!r.signs.some((s) => s.id === "model")); });
+  // The About screen quotes the model's real results on the UK messages.
+  const flagged = (label) => all.filter((m) => m.label === label && A.modelAgent(m.text).flagged).length;
+  assert.deepStrictEqual([flagged("scam"), flagged("genuine")], [K.EVALUATION.model.uk.scamsFlagged, K.EVALUATION.model.uk.genuineFlagged]);
+  assert.deepStrictEqual([M.evaluation.unwanted_caught, M.evaluation.test_unwanted, M.evaluation.genuine_wrongly_flagged, M.evaluation.test_genuine],
+    [K.EVALUATION.model.own.caught, K.EVALUATION.model.own.unwanted, K.EVALUATION.model.own.wronglyFlagged, K.EVALUATION.model.own.genuine]);
+  // The chart of the app's own results matches what the rules give today.
+  ["scam", "genuine"].forEach((label) => ["red", "amber", "grey"].forEach((lv) =>
+    assert.strictEqual(S.results[label][lv], all.filter((m) => m.label === label && A.analyse(m.text).level === lv).length, `stats.js is out of date for ${label} ${lv}: run tools/build_stats.js`)));
+}
+assert.ok(S.patterns.length >= 3 && S.patterns.every((x) => K.SIGNS[x.id] && x.unwanted >= x.genuine));
+
+// Check a web address: a copycat is red, a hidden address is amber, and nothing is ever called safe.
+[["hsbc.secure-check.example/login", "red", "secure-check.example"], ["paypa1.example", "red", "paypa1.example"], ["https://bit.ly/abc", "amber", "bit.ly"], ["http://203.0.113.9/login", "amber", "203.0.113.9"],
+  ["www.royalmail.com/track-your-item", "grey", "royalmail.com"], ["gov.uk", "grey", "gov.uk"], ["my-local-shop.example", "grey", "my-local-shop.example"]].forEach(([u, lv, site]) => {
+  const r = A.addressCheck(u); assert.strictEqual(r.level, lv, u); assert.strictEqual(r.site, site, u); assert.ok(!/(this|it|address) is safe|looks safe|safe to use/i.test(r.says + r.next), u);
+});
+["", "hello", "   ", "not an address at all"].forEach((u) => assert.ok(A.addressCheck(u).empty || !A.clean(u), u));
+assert.ok(/does not prove/.test(A.addressCheck("my-local-shop.example").says));
+
+// Ask a question: every checked answer is found by its own question, plain wording finds the right topic,
+// unrelated questions get no answer, and a pasted message is sent to the message check.
+K.FAQ.forEach((f) => { assert.strictEqual(A.askAgent(f.q).answers[0].id, f.id, f.q); assert.ok(f.a.length > 40 && ["check", "address", "help", "pay", "tricks", "guard", "about"].includes(f.go), f.id); });
+[["I sent money to a scammer what do I do", "sent-money"], ["how do i report a text", "report-text"], ["my boss wants amazon vouchers", "gift-cards"], ["someone copied our charity website", "website"],
+  ["daughter new number needs money", "hi-mum"], ["supplier new bank details", "invoice"], ["they want me to download anydesk", "remote"], ["what is 159?", "159"]].forEach(([q, id]) =>
+  assert.strictEqual(A.askAgent(q).answers[0].id, id, q));
+["what is the weather tomorrow", "recipe for soup", "zzzz", "who won the football"].forEach((q) => assert.strictEqual(A.askAgent(q).kind, "none", q));
+assert.strictEqual(A.askAgent(K.EXAMPLES[names[1]]).kind, "message");
+assert.strictEqual(A.askAgent("").kind, "empty");
+// Answers repeat only contact details that are in the checked contact list.
+(JSON.stringify(K.FAQ).match(/\b(?:0\d{3} \d{3} \d{4}|\d{3,4})\b/g) || []).forEach((n) => assert.ok(contacts.includes(n) || n === "2024", "unchecked number in an answer: " + n));
+
+// The official figures add up: the eight scam types sum to the published totals.
+const F = K.UK_FRAUD;
+assert.ok(Math.abs(F.types.reduce((a, t) => a + t.loss, 0) - F.split2025.authorised) < 0.5);
+assert.strictEqual(F.types.reduce((a, t) => a + t.cases, 0), F.split2025.authorisedCases);
+assert.ok(Math.abs(F.split2025.authorised + F.split2025.unauthorised - F.years[4][1]) < 0.5);
+assert.strictEqual(K.GUARD.personal.length, 7); assert.strictEqual(K.GUARD.organisation.length, 7);
+
 // Privacy: the app's own code has no way to send data, and both pages carry the security policy.
 fs.readdirSync(path.join(__dirname, "../js")).forEach((f) => {
   const code = fs.readFileSync(path.join(__dirname, "../js", f), "utf8");
   assert.ok(!/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|localStorage/.test(code), f);
 });
 ["index.html", "guide.html"].forEach((f) => { const html = fs.readFileSync(path.join(__dirname, "..", f), "utf8"); assert.ok(html.includes("Content-Security-Policy") && /I may have been scammed/.test(html), f); });
+
+// Both videos and their cover pictures are stored in the app, not on another website.
+const page = fs.readFileSync(path.join(__dirname, "../index.html"), "utf8");
+const media = [...page.matchAll(/(?:<source src|poster)="([^"]+)"/g)].map((m) => m[1]);
+assert.strictEqual(media.length, 4);
+media.forEach((f) => assert.ok(fs.existsSync(path.join(__dirname, "..", f)), f));
 
 // The version is the same everywhere it is written.
 const v = /version: "([\d.]+)"/.exec(fs.readFileSync(path.join(__dirname, "../js/config.js"), "utf8"))[1];

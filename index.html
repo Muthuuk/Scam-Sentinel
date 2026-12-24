@@ -38,6 +38,22 @@
   </nav>
 </header>
 <div class="banner" role="note"><b>Research prototype.</b> It looks for known warning signs and never says a message is safe.</div>
+<!-- Both videos are stored in the app itself, so they play on workplace networks that block video sites. -->
+<details class="tour-video" open>
+  <summary>New here? Watch the guided tour</summary>
+  <video controls preload="none" playsinline poster="media/scam-sentinel-tour-poster.jpg" aria-label="Scam-Sentinel guided tour video, with captions">
+    <source src="media/scam-sentinel-tour.mp4" type="video/mp4">
+    Your browser cannot play this video. <a href="media/scam-sentinel-tour.mp4">Download it</a> instead.
+  </video>
+</details>
+<details class="tour-video">
+  <summary>What is AI for cybersecurity? Watch the 3-minute explainer</summary>
+  <video controls preload="none" playsinline poster="media/ai-for-cybersecurity-poster.jpg" aria-label="What is AI for cybersecurity? Explainer video, with captions">
+    <source src="media/ai-for-cybersecurity.mp4" type="video/mp4">
+    Your browser cannot play this video. <a href="media/ai-for-cybersecurity.mp4">Download it</a> instead.
+  </video>
+  <p class="hint">Facts checked on 23 December 2026. Sources: <a href="https://www.gov.uk/government/news/temporary-disruption-to-some-dwp-online-services" target="_blank" rel="noopener">GOV.UK on the DWP attack</a>, <a href="https://www.ncsc.gov.uk/blogs/familiar-weaknesses-exploited-faster-defending-against-agentic-cyber-attacks" target="_blank" rel="noopener">NCSC on AI-assisted attacks</a>, and the IBM Cost of a Data Breach Report 2026.</p>
+</details>
 <main class="layout">
   <section aria-label="Tools"><div class="tiles" id="tiles"></div><div id="panel"></div></section>
   <aside class="trace card" aria-label="What the agents did">
@@ -47,11 +63,14 @@
   </aside>
 </main>
 <div class="tour hidden" id="tour" role="dialog" aria-label="Guided tour"></div>
-<footer class="foot">Scam-Sentinel v0.1.0 · Prof Muthu Ramachandran · Free and open source (MIT licence) · <a href="https://github.com/Muthuuk/Scam-Sentinel">Code on GitHub</a></footer>
+<footer class="foot">Scam-Sentinel v0.2.0 · Prof Muthu Ramachandran · Free and open source (MIT licence) · <a href="https://github.com/Muthuuk/Scam-Sentinel">Code on GitHub</a></footer>
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
 <script src="js/knowledge.js"></script>
+<script src="js/model.js"></script>
 <script src="js/agents.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/charts.js"></script>
 <script src="js/app.js"></script>
 <script src="js/page.js"></script>
 <script data-goatcounter="https://muthu-ai-apps.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

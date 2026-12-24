@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
 title: "Scam-Sentinel: a plain-language check for suspicious messages"
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-24
 license: MIT
 doi: 10.5281/zenodo.25609554
