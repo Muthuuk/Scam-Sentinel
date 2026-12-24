@@ -1,0 +1,10 @@
+{
+  "title": "Scam-Sentinel: a plain-language check for suspicious messages (research prototype)",
+  "description": "An open-source browser app for families, small firms and charities in the UK. It finds known warning signs in a suspicious text, email or chat message, explains each one, and gives one next step. It never says a message is safe. Fixed rules for passwords, codes, remote control and payments can raise a result but never lower it. It also has a 'may have been scammed' help screen, a call-back checklist to use before paying, and four short lessons. All checking happens on the user's own device. Includes a test set of 80 invented UK messages.",
+  "upload_type": "software",
+  "version": "0.1.0",
+  "license": "MIT",
+  "creators": [{ "name": "Ramachandran, Muthu", "orcid": "0000-0002-5303-3100" }],
+  "keywords": ["scams", "fraud awareness", "phishing", "social engineering", "cybersecurity", "neurosymbolic AI", "V-EGRCSPbyD"],
+  "related_identifiers": [{ "identifier": "https://github.com/Muthuuk/Scam-Sentinel", "relation": "isSupplementTo", "scheme": "url" }]
+}

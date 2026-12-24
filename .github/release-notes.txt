@@ -1,0 +1,10 @@
+# Check a suspicious message, see why, and know what to do next
+Scam-Sentinel is a plain-language check for suspicious texts, emails and chat messages, written for families, small firms and charities in the UK.
+- Check a message: warning level, the reasons, the words that mattered and one next step.
+- I may have been scammed: a red button on every screen, with who to contact first.
+- Before you pay: seven questions and a call-back checklist.
+- Tricks explained: trust, authority, urgency and secrecy.
+- A report to download, with email names and long numbers hidden.
+It never says a message is safe. Four fixed rules can raise a result but never lower it. Everything is checked in the browser, and what is pasted is not saved or sent.
+First measurement on 20 unseen made-up scams and 20 genuine messages: 17 of 20 scams flagged (target 90%, not met) and 1 of 20 genuine messages wrongly given red (target 5%, met). The misses have since been fixed, but that is not independent evidence.
+Research prototype. Version 0.1 uses hand-written patterns; the small trained model, practice messages and practice calls come later. Not official advice.
